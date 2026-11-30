@@ -32,7 +32,7 @@ export const loginController = async (req, res) => {
 
     } catch (error) {
 
-        console.log("Error mi perro", error);
+        console.log("Error al ingresar", error);
         if (error.statusCode) {
             return res.status(error.statusCode).json({
                 message: error.message

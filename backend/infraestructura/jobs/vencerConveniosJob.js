@@ -35,5 +35,5 @@ export const iniciarVencimientoConvenios = () => {
                 error
             );
         }
-    });
+    }, { timezone: "America/Bogota" });
 };

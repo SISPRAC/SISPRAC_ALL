@@ -47,7 +47,7 @@ import { iniciarVencimientoConvenios } from "./infraestructura/jobs/vencerConven
 import { iniciarFinalizacionPracticas } from "./infraestructura/jobs/finalizarPracticas.js";
 import { iniciarRespaldoPeriodos } from "./infraestructura/jobs/respaldarPeriodosJob.js";
 import { iniciarRespaldoBaseDatos } from "./infraestructura/jobs/respaldoBaseDatosJob.js";
-
+import { iniciarRecordatorios } from "./infraestructura/jobs/recordatoriosJob.js";
 
 
 dotenv.config();
@@ -133,6 +133,7 @@ app.use("/api/periodoRespaldo", periodoRespaldoRouter);
 
 //await initDB(process.env.DB_NAME, process.env.DB_USER, process.env.DB_PASS);
 await initDB();
+iniciarRecordatorios();
 iniciarVencimientoConvenios();
 iniciarFinalizacionPracticas();
 iniciarRespaldoPeriodos();

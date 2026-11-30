@@ -10,7 +10,6 @@ import { userRepository } from "../repositorios/userRepositoryImpl.js";
 let ejecutando = false; // evita solapamiento si una corrida tarda
 
 export const iniciarFinalizacionPracticas = () => {
-    // Todos los días a las 00:05 hora Colombia
     cron.schedule("10 6 * * *", async () => {
         if (ejecutando) return;
         ejecutando = true;
