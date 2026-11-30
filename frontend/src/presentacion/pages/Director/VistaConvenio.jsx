@@ -174,8 +174,16 @@ export default function VistaConvenio() {
       setConvenio(data);
       setComentario(data.comentario ?? "");
     } catch (error) {
-      console.error(error);
-      toast.error("No se pudo cargar el convenio");
+      console.error("Error cargando convenio:", {
+        status: error.response?.status,
+        data: error.response?.data,
+        url: error.config?.url,
+        method: error.config?.method,
+      });
+
+      toast.error(
+        error.response?.data?.message || "No se pudo cargar el convenio"
+      );
     }
   };
 

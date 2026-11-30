@@ -89,9 +89,11 @@ export default function Convenios() {
 
       console.log("Convenios cargados:", data);
 
-      const formattedData = data.map(convenio => ({
-        ...convenio
-      }));
+      const formattedData = data.map((convenio) => {
+        return {
+          ...convenio
+        };
+      });
 
       setRows(formattedData);
       setCurrentPage(1);
@@ -113,7 +115,7 @@ export default function Convenios() {
   // VER CONVENIO
   // =========================================================
 
-  const handleVerConvenio = async (id) => {
+  const handleVerConvenio = (id) => {
     navigate("/convenio", {
       state: {
         convenioId: id
@@ -183,7 +185,7 @@ export default function Convenios() {
 
         <GenericTable
           rows={rows}
-          rowKey="key"
+          rowKey="id"
           currentPage={currentPage}
           onPageChange={setCurrentPage}
 

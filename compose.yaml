@@ -1,6 +1,21 @@
+# SISPRAC - configuración ajustada a servidor de 0.5 vCPU / 600 MB RAM
+# Requiere swap de 2 GB en el servidor (ver manual, sección 8.2).
+# Las imágenes se construyen en otra máquina y se cargan con `podman load`;
+# en el servidor se usa solo `podman compose up -d` (sin --build).
+
 services:
   db:
     image: docker.io/library/postgres:17-alpine
+    command: >
+      postgres
+      -c shared_buffers=64MB
+      -c effective_cache_size=192MB
+      -c max_connections=20
+      -c max_locks_per_transaction=256
+      -c work_mem=2MB
+      -c maintenance_work_mem=32MB
+      -c wal_buffers=4MB
+      -c checkpoint_completion_target=0.9
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
@@ -8,35 +23,43 @@ services:
       TZ: America/Bogota
     volumes:
       - db_data:/var/lib/postgresql/data
+    mem_limit: 180m
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
-      interval: 5s
+      interval: 10s
       timeout: 5s
       retries: 10
     restart: unless-stopped
 
   backend:
+    image: localhost/sisprac-backend:latest
     build: ./backend
+    dockerfile: Containerfile
     env_file: ./backend/.env
     environment:
       DB_HOST: db
       DB_PORT: 5432
-      TZ: America/Bogota          # para que node-cron use tu hora
+      TZ: America/Bogota          # para que node-cron use hora de Bogotá
+      NODE_OPTIONS: --max-old-space-size=192
     volumes:
       - uploads:/app/uploads      # archivos subidos persistentes
+    mem_limit: 300m
     depends_on:
       db:
         condition: service_healthy
     restart: unless-stopped
 
   frontend:
+    image: localhost/sisprac-frontend:latest
     build:
       context: ./frontend
       args:
         VITE_API_URL: /api
         VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID}
+    # Solo accesible desde el propio servidor: el proxy inverso con HTTPS apunta aquí.
     ports:
-      - "8081:80"
+      - "127.0.0.1:8081:80"
+    mem_limit: 40m
     depends_on:
       - backend
     restart: unless-stopped

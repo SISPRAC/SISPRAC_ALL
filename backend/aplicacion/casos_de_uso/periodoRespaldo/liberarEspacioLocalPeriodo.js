@@ -71,12 +71,13 @@ export const liberarEspacioLocalPeriodo = async ({
         const problemas = [];
 
         for (const { archivo, rutasDrive } of porArchivo.values()) {
-            // Ya archivado en una corrida anterior
             const registro = await archivoRepository.findById(archivo.id);
-            if (!registro || registro.archivado) continue;
+
+            if (!registro) continue;
 
             const publicId = storage.rutaDesdeUrl(registro.url);
-            if (!publicId) continue; // URL vieja (Supabase) o externa: no es de este disco
+
+            if (!publicId) continue;
 
             if (liberados >= limite) {
                 restantes++;
@@ -84,7 +85,9 @@ export const liberarEspacioLocalPeriodo = async ({
             }
 
             const local = await storage.infoArchivoLocal(publicId);
-            if (!local) continue; // ya no está en disco: nada que liberar
+
+            // Si ya no existe físicamente, no hay nada que eliminar.
+            if (!local) continue;
 
             // Verificación contra Drive (todas las copias)
             let driveFileId = null;
@@ -106,7 +109,13 @@ export const liberarEspacioLocalPeriodo = async ({
             detalle.push({ id: archivo.id, publicId, mb: Number((local.size / MB).toFixed(2)) });
 
             if (!dryRun) {
-                await archivoRepository.marcarArchivado(archivo.id, driveFileId);
+                // Solo actualizar el registro si todavía no estaba archivado.
+                if (!registro.archivado) {
+                    await archivoRepository.marcarArchivado(archivo.id, driveFileId);
+                }
+
+                // Si ya estaba archivado pero sigue existiendo localmente,
+                // se vuelve a intentar eliminarlo.
                 await storage.deleteArchivo(publicId);
             }
             liberados++;
