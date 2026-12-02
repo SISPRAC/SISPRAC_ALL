@@ -89,7 +89,7 @@ export const initDB = async () => {
 
         await sequelize.authenticate();
 
-        console.log("Conexión con Supabase establecida correctamente");
+        console.log("Conexión establecida correctamente");
 
         models.User = createUserModel(sequelize);
         models.Rol = createRolModel(sequelize);
