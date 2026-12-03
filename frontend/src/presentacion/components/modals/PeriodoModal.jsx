@@ -17,8 +17,21 @@ export default function PeriodoModal({
     fecha_fin: ""
   };
 
-  const currentYear = new Date().getFullYear();
-  const opcionesNombre = [`${currentYear}-01`, `${currentYear}-02`];
+  const hoy = new Date().toLocaleDateString("en-CA", {
+    timeZone: "America/Bogota"
+  });
+  const currentYear = Number(hoy.slice(0, 4));
+
+  // 01 = enero-junio, 02 = julio-diciembre
+  const finDePeriodo = (nombre) => {
+    const [anio, num] = nombre.split("-");
+    return num === "01" ? `${anio}-06-30` : `${anio}-12-31`;
+  };
+
+  // Año actual y el siguiente, quitando los que ya terminaron
+  const opcionesNombre = [currentYear, currentYear + 1]
+    .flatMap((y) => [`${y}-01`, `${y}-02`])
+    .filter((n) => finDePeriodo(n) >= hoy);
 
   const otrosPeriodos = periodos.filter(
     (p) => mode !== "edit" || p.id !== periodo?.id
@@ -207,9 +220,8 @@ export default function PeriodoModal({
                   nombre: false,
                 });
               }}
-              className={`border p-2 rounded w-full ${
-                errors.nombre ? "border-red-500" : "border-gray-300"
-              }`}
+              className={`border p-2 rounded w-full ${errors.nombre ? "border-red-500" : "border-gray-300"
+                }`}
             >
               <option disabled value="">Seleccione el período</option>
 
@@ -249,9 +261,8 @@ export default function PeriodoModal({
                   fecha_inicio: false,
                 });
               }}
-              className={`border p-2 rounded w-full ${
-                errors.fecha_inicio ? "border-red-500" : "border-gray-300"
-              }`}
+              className={`border p-2 rounded w-full ${errors.fecha_inicio ? "border-red-500" : "border-gray-300"
+                }`}
             />
           </div>
 
@@ -275,9 +286,8 @@ export default function PeriodoModal({
                   fecha_fin: false,
                 });
               }}
-              className={`border p-2 rounded w-full ${
-                errors.fecha_fin ? "border-red-500" : "border-gray-300"
-              }`}
+              className={`border p-2 rounded w-full ${errors.fecha_fin ? "border-red-500" : "border-gray-300"
+                }`}
             />
           </div>
 

@@ -30,10 +30,7 @@ export default function PracticaModal({
     fecha_fin: false,
   });
 
-  // Fecha actual en formato YYYY-MM-DD
-  const fechaHoy = new Date().toLocaleDateString("en-CA", {
-    timeZone: "America/Bogota"
-  });
+
 
   useEffect(() => {
 
@@ -117,33 +114,8 @@ export default function PracticaModal({
       return;
     }
 
-    // 2. Validar que la fecha inicial no sea anterior a hoy
-    if (formData.fecha_inicio < fechaHoy) {
-
-      setErrors({
-        ...newErrors,
-        fecha_inicio: true,
-      });
-
-      toast.error("La fecha inicial no puede ser anterior a hoy");
-      return;
-    }
-
-    // 3. Validar que la fecha final no sea anterior a hoy
-    if (formData.fecha_fin < fechaHoy) {
-
-      setErrors({
-        ...newErrors,
-        fecha_fin: true,
-      });
-
-      toast.error("La fecha final no puede ser anterior a hoy");
-      return;
-    }
-
-    // 4. Validar que la fecha final no sea anterior a la inicial
+    // 2. Validar que la fecha final no sea anterior a la inicial
     if (formData.fecha_fin < formData.fecha_inicio) {
-
       setErrors({
         ...newErrors,
         fecha_fin: true,
@@ -153,7 +125,7 @@ export default function PracticaModal({
       return;
     }
 
-    // 5. Crear o actualizar
+    //3. Crear o actualizar
     try {
 
       setLoading(true);
@@ -230,7 +202,7 @@ export default function PracticaModal({
           className="
             text-2xl
             font-extrabold
-            text-slate-800
+            text-slate-800 
             mb-6
             text-center
           "
@@ -301,7 +273,7 @@ export default function PracticaModal({
 
                     {
                       mode !== "edit" &&
-                      periodoTienePractica(periodo.id)
+                        periodoTienePractica(periodo.id)
                         ? " (Ya tiene práctica)"
                         : ""
                     }
@@ -331,7 +303,6 @@ export default function PracticaModal({
 
             <input
               type="date"
-              min={fechaHoy}
               value={formData.fecha_inicio}
               disabled={loading}
               onChange={(e) => {
@@ -368,11 +339,7 @@ export default function PracticaModal({
 
             <input
               type="date"
-              min={
-                formData.fecha_inicio > fechaHoy
-                  ? formData.fecha_inicio
-                  : fechaHoy
-              }
+              min={formData.fecha_inicio || undefined}
               value={formData.fecha_fin}
               disabled={loading}
               onChange={(e) => {
@@ -399,7 +366,7 @@ export default function PracticaModal({
             />
 
             <p className="text-xs text-slate-400 mt-1">
-              La fecha final debe ser igual o posterior a hoy y a la fecha inicial.
+              La fecha final debe ser igual o posterior a la fecha inicial.
             </p>
 
           </div>
