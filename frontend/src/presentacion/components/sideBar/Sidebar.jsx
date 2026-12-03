@@ -1,4 +1,3 @@
-
 import logo from "../../../assets/images/logo/Logo.png";
 import LogoSolo from "../../../assets/images/logo/solo_logo.png";
 
@@ -298,7 +297,6 @@ export default function Sidebar({
                     fixed md:sticky
                     top-0 left-0
                     z-50
-                    h-screen
                     h-[100dvh]
                     flex flex-col
                     flex-shrink-0
@@ -527,6 +525,7 @@ export default function Sidebar({
                         flex-shrink-0
                         border-t border-white/20
                         bg-black/[0.04]
+                        pb-[env(safe-area-inset-bottom)]
                         ${collapsed ? "md:px-2" : ""}
                     `}
                 >
@@ -540,10 +539,11 @@ export default function Sidebar({
                                 absolute
                                 bottom-full
                                 mb-2
+                                max-h-[60dvh]
+                                overflow-y-auto
                                 rounded-xl
                                 bg-white
                                 shadow-2xl
-                                overflow-hidden
                                 z-[60]
                                 border border-slate-100
                                 ${collapsed
@@ -580,7 +580,7 @@ export default function Sidebar({
                                             className={`
                                                 w-full
                                                 flex items-center
-                                                px-4 py-3
+                                                px-4 py-3.5
                                                 text-sm
                                                 text-left
                                                 transition-colors
@@ -610,7 +610,7 @@ export default function Sidebar({
                                 className="
                                     w-full
                                     flex items-center gap-3
-                                    px-4 py-3
+                                    px-4 py-3.5
                                     text-sm font-semibold
                                     text-red-600
                                     hover:bg-red-50
@@ -654,7 +654,7 @@ export default function Sidebar({
                                 min-w-0
                                 ${collapsed
                                     ? "md:justify-center md:px-2 md:py-4 md:w-full"
-                                    : "justify-between px-4 py-4 flex-1"
+                                    : "justify-between px-4 py-5 flex-1"
                                 }
                             `}
                         >
@@ -738,7 +738,7 @@ export default function Sidebar({
                                 className="
                                     relative
                                     flex items-center justify-center
-                                    w-10 h-10
+                                    w-11 h-11
                                     rounded-xl
                                     text-white
                                     hover:bg-white/15
@@ -786,7 +786,7 @@ export default function Sidebar({
 
                             </button>
 
-                            {/* CERRAR SESIÓN */}
+                            {/* CERRAR SESIÓN (solo escritorio; en móvil está en el menú de usuario) */}
 
                             <button
                                 type="button"
@@ -794,8 +794,9 @@ export default function Sidebar({
                                 title="Cerrar sesión"
                                 aria-label="Cerrar sesión"
                                 className="
-                                    flex items-center justify-center
-                                    w-10 h-10
+                                    hidden md:flex
+                                    items-center justify-center
+                                    w-11 h-11
                                     rounded-xl
                                     text-white/80
                                     hover:text-white

@@ -71,7 +71,6 @@ export default function Layout() {
         <div className="
             flex
             w-full
-            h-screen
             h-[100dvh]
             overflow-hidden
             bg-slate-100
