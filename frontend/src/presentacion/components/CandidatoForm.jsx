@@ -223,6 +223,42 @@ export default function CandidateForm({
 
     const inputCvRef = useRef(null);
 
+    const [descargandoFormato, setDescargandoFormato] = useState(false);
+
+    const descargarFormato = async () => {
+        if (descargandoFormato) return;
+
+        try {
+            setDescargandoFormato(true);
+
+            const respuesta = await fetch(formatoCvUrl);
+
+            // Si el servidor devuelve una página en vez del .docx, es que no encontró el archivo
+            const tipo = respuesta.headers.get("content-type") || "";
+
+            if (!respuesta.ok || tipo.includes("text/html")) {
+                throw new Error("Archivo no encontrado");
+            }
+
+            const blob = await respuesta.blob();
+            const url = URL.createObjectURL(blob);
+
+            const enlace = document.createElement("a");
+            enlace.href = url;
+            enlace.download = "Formato Hoja de vida Estudiante.docx";
+            document.body.appendChild(enlace);
+            enlace.click();
+            enlace.remove();
+
+            URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error("Error al descargar el formato:", error);
+            toast.error("No se pudo descargar el formato. Inténtalo de nuevo.");
+        } finally {
+            setDescargandoFormato(false);
+        }
+    };
+
     useEffect(() => {
         if (!cvPendiente) {
             setCvPreviewUrl("");
@@ -849,16 +885,21 @@ export default function CandidateForm({
                                                 </div>
                                             </Field>
 
-                                            <a
-                                                href={formatoCvUrl}
-                                                download="Formato Hoja de vida Estudiante.docx"
-                                                className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 hover:bg-gray-50 transition-colors"
+                                            <button
+                                                type="button"
+                                                onClick={descargarFormato}
+                                                disabled={descargandoFormato}
+                                                className="flex w-full items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 text-left hover:bg-gray-50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                                             >
-                                                <Download size={18} className="shrink-0 text-red-600" />
+                                                {descargandoFormato ? (
+                                                    <LoaderCircle size={18} className="shrink-0 animate-spin text-red-600" />
+                                                ) : (
+                                                    <Download size={18} className="shrink-0 text-red-600" />
+                                                )}
 
                                                 <div>
                                                     <p className="text-sm font-bold text-gray-800">
-                                                        Descargar formato
+                                                        {descargandoFormato ? "Descargando..." : "Descargar formato"}
                                                     </p>
 
                                                     <p className="text-xs text-gray-500">
@@ -867,7 +908,7 @@ export default function CandidateForm({
                                                 </div>
 
                                                 <FileText size={18} className="ml-auto text-gray-300" />
-                                            </a>
+                                            </button>
 
                                         </div>
                                     </div>
@@ -1259,10 +1300,10 @@ export default function CandidateForm({
                                         {registrando ? (
                                             <>
                                                 <LoaderCircle size={16} className="animate-spin" />
-                                                 <span>Registrando...</span>
+                                                <span>Registrando...</span>
                                             </>
                                         ) : (
-                                           <span>Registrar</span>
+                                            <span>Registrar</span>
                                         )}
                                     </button>
 
